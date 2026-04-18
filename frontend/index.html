@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HopeFlow — Crowdfunding for Good</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="logo">Hope<span>Flow</span></div>
+  <ul class="nav-links">
+    <li><a href="#campaigns">Campaigns</a></li>
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#start">Start Campaign</a></li>
+    <li><a href="#community">Community</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn btn-outline" onclick="openAuthModal('login')">Log In</button>
+    <button class="btn btn-primary" onclick="openAuthModal('signup')">Get Started</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-tag">● Live Now — 1,240+ active campaigns</div>
+    <h1>Change Lives<br>With Every<br><em>Rupee Given</em></h1>
+    <p>HopeFlow connects passionate changemakers with generous donors. Launch a campaign for education, healthcare, disaster relief, or community growth — and watch your impact unfold in real time.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-lg" onclick="scrollTo('#start')">Start a Campaign</button>
+      <button class="btn btn-ghost btn-lg" onclick="scrollTo('#campaigns')">
+        <span>↓</span> Explore Causes
+      </button>
+    </div>
+    <div class="stats-row" id="heroStats">
+      <div class="stat-item">
+        <div class="stat-num stat-raised">₹4.2<span>Cr</span></div>
+        <div class="stat-label">Total Funds Raised</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num stat-donors">12<span>K+</span></div>
+        <div class="stat-label">Active Donors</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num stat-campaigns">340<span>+</span></div>
+        <div class="stat-label">Campaigns Funded</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Visual Panel -->
+  <div class="hero-visual">
+    <div class="float-badge top-right">
+      <div class="fb-val">+₹8,400</div>
+      <div class="fb-label">raised in last hour</div>
+    </div>
+    <div class="campaign-preview">
+      <div class="cp-img" style="background:linear-gradient(135deg,#1a3a2a,#0d2e1e)">
+        🌱
+        <div class="cp-badge">Education</div>
+      </div>
+      <div class="cp-body">
+        <h3>Provide Quality Education to 500 Rural Children</h3>
+        <p class="cp-desc">Help us build a fully-equipped school in Rajasthan and fund teacher salaries for 3 years.</p>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:73%"></div>
+        </div>
+        <div class="cp-meta">
+          <span class="cp-raised">₹7,30,000 raised</span>
+          <span class="cp-goal">of ₹10,00,000</span>
+        </div>
+      </div>
+      <div class="cp-footer">
+        <div class="donor-row">
+          <div class="donor-ava" style="background:linear-gradient(135deg,#e8834a,#c46a30)">P</div>
+          <div class="donor-ava" style="background:linear-gradient(135deg,#5bc4a0,#3dba8a)">R</div>
+          <div class="donor-ava" style="background:linear-gradient(135deg,#7b8cde,#5a6fd6)">A</div>
+          <div class="donor-ava" style="background:linear-gradient(135deg,#e05c5c,#c03a3a)">M</div>
+          <span class="donor-count" style="margin-left:4px">+284 donors</span>
+        </div>
+        <button class="btn btn-primary" style="padding:8px 18px;font-size:0.82rem" onclick="openDonate('Rural Education Fund')">Donate ❤️</button>
+      </div>
+    </div>
+    <div class="float-badge bot-left">
+      <div class="fb-val">73%</div>
+      <div class="fb-label">goal reached · 8 days left</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     CAMPAIGNS
+══════════════════════════════════════════════════ -->
+<section id="campaigns">
+  <div id="apiBanner" class="api-banner">
+    <div class="api-dot"></div> Checking backend connection...
+  </div>
+
+  <div class="section-tag">Browse Campaigns</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px">
+    <div>
+      <div class="section-title">Find Your Cause</div>
+      <div class="section-sub">Every campaign represents real people with real needs.</div>
+    </div>
+    <button class="btn btn-outline">View All →</button>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-tab active" onclick="filterCampaigns('all',this)">All</button>
+    <button class="filter-tab" onclick="filterCampaigns('education',this)">📚 Education</button>
+    <button class="filter-tab" onclick="filterCampaigns('health',this)">🏥 Healthcare</button>
+    <button class="filter-tab" onclick="filterCampaigns('disaster',this)">🌊 Disaster Relief</button>
+    <button class="filter-tab" onclick="filterCampaigns('community',this)">🏘️ Community</button>
+    <button class="filter-tab" onclick="filterCampaigns('environment',this)">🌿 Environment</button>
+  </div>
+
+  <div class="campaign-grid" id="campaignGrid">
+    <div class="loading-state" style="grid-column:1/-1">
+      <div class="spinner"></div> Loading campaigns...
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     HOW IT WORKS
+══════════════════════════════════════════════════ -->
+<section class="how-section" id="how">
+  <div style="text-align:center;max-width:600px;margin:0 auto 60px">
+    <div class="section-tag">Process</div>
+    <div class="section-title">How HopeFlow Works</div>
+    <p class="section-sub" style="margin:0 auto">Simple, transparent, and powerful — from idea to impact in three steps.</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-card reveal">
+      <div class="how-num">01</div>
+      <div class="how-icon">📝</div>
+      <div class="how-title">Create Your Campaign</div>
+      <div class="how-desc">Fill in your story, set a funding goal, add a timeline, and upload visuals. Our guided form makes it easy to launch in minutes.</div>
+    </div>
+    <div class="how-card reveal" style="transition-delay:0.15s">
+      <div class="how-num">02</div>
+      <div class="how-icon">📢</div>
+      <div class="how-title">Share & Spread the Word</div>
+      <div class="how-desc">Share your campaign across social media, WhatsApp, and email. HopeFlow also features verified campaigns to our donor community.</div>
+    </div>
+    <div class="how-card reveal" style="transition-delay:0.3s">
+      <div class="how-num">03</div>
+      <div class="how-icon">💸</div>
+      <div class="how-title">Receive & Create Impact</div>
+      <div class="how-desc">Donations reach you securely via Razorpay. Post updates, share photos, and publish impact stories to keep donors engaged.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     IMPACT STORIES
+══════════════════════════════════════════════════ -->
+<section id="impact">
+  <div class="section-tag">Stories of Change</div>
+  <div class="section-title">Real Impact, Real Stories</div>
+  <div class="section-sub">Every rupee donated creates ripples. Here's what the HopeFlow community has achieved together.</div>
+
+  <div class="impact-grid reveal">
+    <div>
+      <div class="impact-story">
+        <div class="story-quote">"Thanks to HopeFlow donors, we rebuilt our school after the floods. Our 200 students now have a safe place to learn and grow."</div>
+        <div class="story-author">
+          <div class="story-ava" style="background:linear-gradient(135deg,#e8834a,#c46a30)">S</div>
+          <div>
+            <div class="author-name">Sunita Patel</div>
+            <div class="author-role">Teacher, Odisha · Campaign Organizer</div>
+          </div>
+        </div>
+      </div>
+      <div class="impact-story" style="margin-top:24px">
+        <div class="story-quote">"I donated ₹500 and got weekly photo updates. For the first time, I felt like my contribution truly mattered."</div>
+        <div class="story-author">
+          <div class="story-ava" style="background:linear-gradient(135deg,#5bc4a0,#3dba8a)">R</div>
+          <div>
+            <div class="author-name">Rajan Mehta</div>
+            <div class="author-role">Software Engineer · Donor</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="impact-numbers">
+      <div class="impact-num-card">
+        <div class="in-val" style="color:var(--accent)">₹4.2Cr</div>
+        <div class="in-label">Total Funds Raised</div>
+      </div>
+      <div class="impact-num-card">
+        <div class="in-val" style="color:var(--accent3)">12,800</div>
+        <div class="in-label">Lives Impacted</div>
+      </div>
+      <div class="impact-num-card">
+        <div class="in-val" style="color:var(--accent2)">340</div>
+        <div class="in-label">Campaigns Completed</div>
+      </div>
+      <div class="impact-num-card">
+        <div class="in-val" style="color:#7b8cde">18</div>
+        <div class="in-label">States Covered</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     CREATE CAMPAIGN
+══════════════════════════════════════════════════ -->
+<section class="create-section" id="start">
+  <div class="section-tag">Create</div>
+  <div class="section-title">Launch Your Campaign</div>
+  <div class="section-sub">Tell your story. Set your goal. Inspire change.</div>
+
+  <div class="form-layout">
+    <!-- Left: Form -->
+    <div>
+      <div class="form-group">
+        <label class="form-label">Campaign Title *</label>
+        <input class="form-input" type="text" id="campTitle" placeholder="Give your campaign a compelling name..." oninput="updatePreview()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select class="form-select" id="campCat" onchange="updatePreview()">
+          <option value="">Select a category</option>
+          <option value="education">📚 Education</option>
+          <option value="health">🏥 Healthcare</option>
+          <option value="disaster">🌊 Disaster Relief</option>
+          <option value="community">🏘️ Community Development</option>
+          <option value="environment">🌿 Environment</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Story *</label>
+        <textarea class="form-textarea" id="campDesc" placeholder="Describe your cause, who it helps, and how funds will be used..." oninput="updatePreview()"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fundraising Goal (₹) *</label>
+        <div class="goal-presets">
+          <button class="preset-btn" onclick="setGoal('25000',this)">₹25,000</button>
+          <button class="preset-btn" onclick="setGoal('50000',this)">₹50,000</button>
+          <button class="preset-btn" onclick="setGoal('100000',this)">₹1,00,000</button>
+          <button class="preset-btn" onclick="setGoal('500000',this)">₹5,00,000</button>
+        </div>
+        <input class="form-input" type="number" id="campGoal" placeholder="Enter custom amount..." oninput="updatePreview()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Campaign Duration</label>
+        <select class="form-select" id="campDur" onchange="updatePreview()">
+          <option>30 days</option>
+          <option>45 days</option>
+          <option>60 days</option>
+          <option>90 days</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Campaign Image</label>
+        <div class="upload-area" onclick="fakeUpload()">
+          <div class="upload-icon" id="uploadIcon">📷</div>
+          <div class="upload-text" id="uploadText">
+            <strong>Click to upload</strong> or drag & drop<br>
+            <span style="font-size:0.75rem">JPG, PNG or WebP up to 10MB</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Organizer Name *</label>
+        <input class="form-input" type="text" placeholder="Your full name or organization name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contact Email *</label>
+        <input class="form-input" type="email" placeholder="email@example.com">
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" onclick="submitCampaign()">🚀 Launch Campaign</button>
+    </div>
+
+    <!-- Right: Live Preview -->
+    <div>
+      <div class="preview-card">
+        <div class="preview-header">
+          <div class="preview-dot"></div> Live Preview
+        </div>
+        <div class="preview-body">
+          <div class="preview-img" id="prevImg">🌟</div>
+          <div class="preview-title" id="prevTitle">Your campaign title will appear here...</div>
+          <div class="preview-desc" id="prevDesc">Your campaign story will be displayed here to inspire donors.</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:0%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:20px">
+            <span style="color:var(--accent3);font-weight:700">₹0 raised</span>
+            <span style="color:var(--muted)" id="prevGoalDisplay">of ₹0 goal</span>
+          </div>
+          <div style="display:flex;gap:16px;font-size:0.78rem;color:var(--muted);padding-top:16px;border-top:1px solid var(--border)">
+            <span>📅 <span id="prevDur">30 days</span></span>
+            <span>🏷️ <span id="prevCat">No category</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     COMMUNITY / PROFILES
+══════════════════════════════════════════════════ -->
+<section id="community">
+  <div class="section-tag">Community</div>
+  <div class="section-title">Our Champions</div>
+  <div class="section-sub">Meet the organizers creating change and the donors making it happen.</div>
+
+  <div class="profile-tabs">
+    <button class="ptab active" onclick="switchTab('organizers',this)">Campaign Organizers</button>
+    <button class="ptab" onclick="switchTab('donors',this)">Top Donors</button>
+  </div>
+  <div class="profile-content active" id="organizers">
+    <div class="loading-state"><div class="spinner"></div></div>
+  </div>
+  <div class="profile-content" id="donors">
+    <div class="loading-state"><div class="spinner"></div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Hope<span>Flow</span></div>
+      <p>A platform connecting compassionate donors with meaningful causes. Every contribution, big or small, changes lives.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Campaigns</h4>
+      <ul>
+        <li><a href="#">Education</a></li>
+        <li><a href="#">Healthcare</a></li>
+        <li><a href="#">Disaster Relief</a></li>
+        <li><a href="#">Community</a></li>
+        <li><a href="#">Environment</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <ul>
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#start">Start a Campaign</a></li>
+        <li><a href="#">Donate Now</a></li>
+        <li><a href="#">Impact Reports</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Trust & Safety</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2025 HopeFlow. Made with ❤️ for India.</div>
+    <div class="social-links">
+      <a href="#">🐦 Twitter</a>
+      <a href="#">📸 Instagram</a>
+      <a href="#">💼 LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════
+     DONATE MODAL
+══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="donateModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('donateModal')">✕</button>
+    <h2>Make a Donation</h2>
+    <div class="modal-sub" id="donateTarget">Supporting: Campaign</div>
+    <div class="amount-grid">
+      <button class="amt-btn" onclick="selectAmt(100,this)">₹100</button>
+      <button class="amt-btn" onclick="selectAmt(250,this)">₹250</button>
+      <button class="amt-btn selected" onclick="selectAmt(500,this)">₹500</button>
+      <button class="amt-btn" onclick="selectAmt(1000,this)">₹1,000</button>
+      <button class="amt-btn" onclick="selectAmt(2500,this)">₹2,500</button>
+      <button class="amt-btn" onclick="selectAmt(5000,this)">₹5,000</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Or enter custom amount</label>
+      <input class="form-input" type="number" id="customAmt" placeholder="₹ Enter amount">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Payment Method</label>
+      <div class="payment-methods">
+        <button class="pay-method active" onclick="selectPay(this)">💳 Card</button>
+        <button class="pay-method" onclick="selectPay(this)">📱 UPI</button>
+        <button class="pay-method" onclick="selectPay(this)">🏦 Net Banking</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input class="form-input" type="text" id="donorName" placeholder="Anonymous">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email (for 80G receipt)</label>
+      <input class="form-input" type="email" id="donorEmail" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message (optional)</label>
+      <input class="form-input" type="text" id="donorMessage" placeholder="Leave an inspiring note...">
+    </div>
+    <button class="btn-donate-confirm" onclick="confirmDonate()">Donate Now — Powered by Razorpay 🔒</button>
+    <div class="secure-note">🔒 Secured by 256-bit SSL · Tax exemption under 80G</div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    <h2 id="authTitle">Welcome Back</h2>
+    <div class="modal-sub" id="authSub">Sign in to your HopeFlow account</div>
+    <div class="form-group" id="nameField" style="display:none">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" type="text" id="authName" placeholder="Your full name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" type="email" id="authEmail" placeholder="you@example.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="authPass" placeholder="Enter your password">
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" onclick="authAction()">Continue →</button>
+    <div style="text-align:center;margin-top:16px;font-size:0.85rem;color:var(--muted)">
+      <span id="authSwitch">Don't have an account? <a href="#" style="color:var(--accent)" onclick="openAuthModal('signup')">Sign up</a></span>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="success-toast" id="toast">
+  ✅ <span id="toastMsg">Done!</span>
+</div>
+
+<!-- JS at end of body -->
+<script src="js/script.js"></script>
+</body>
+</html>
