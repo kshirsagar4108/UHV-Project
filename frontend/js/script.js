@@ -15,6 +15,8 @@ const state = {
   selectedAmt: 500,
   authMode: "login",
   currentCampaignName: "",
+  currentCampaignId: 1,
+  currentUser: null,
   apiOnline: false,
 };
 
@@ -144,7 +146,7 @@ function renderCampaigns(filterCat = state.currentFilter) {
     const col = catColor[c.category] || "#5bc4a0";
 
     return `
-      <div class="campaign-card" onclick="openDonate('${escapeHtml(c.title)}')">
+      <div class="campaign-card" onclick="openDonate('${escapeHtml(c.title)}', ${c.id})">
         <div class="card-img" style="background:${bg}">
           ${emoji}
           <div class="card-category">${c.category}</div>
@@ -169,7 +171,7 @@ function renderCampaigns(filterCat = state.currentFilter) {
           </div>
           <div class="card-footer">
             <div class="days-left"><strong>${days}</strong> days left · ${c.donor_count || 0} donors</div>
-            <button class="donate-btn" onclick="event.stopPropagation();openDonate('${escapeHtml(c.title)}')">Donate</button>
+            <button class="donate-btn" onclick="event.stopPropagation();openDonate('${escapeHtml(c.title)}', ${c.id})">Donate</button>
           </div>
         </div>
       </div>`;
@@ -202,8 +204,9 @@ window.switchTab = function (id, btn) {
 };
 
 // ── Donate Modal ───────────────────────────────────────────────
-window.openDonate = function (name) {
+window.openDonate = function (name, id = 1) {
   state.currentCampaignName = name;
+  state.currentCampaignId = id;
   const t = $("#donateTarget");
   if (t) t.textContent = "Supporting: " + name;
   openModal("donateModal");
@@ -229,9 +232,10 @@ window.confirmDonate = async function () {
   if (amt <= 0) { showToast("⚠️ Please enter a valid amount"); return; }
 
   const payload = {
-    campaign_id: 1,
-    donor_name: $("#donorName")?.value || "Anonymous",
-    donor_email: $("#donorEmail")?.value || null,
+    campaign_id: state.currentCampaignId,
+    donor_id: state.currentUser ? state.currentUser.id : null,
+    donor_name: $("#donorName")?.value || (state.currentUser ? state.currentUser.name : "Anonymous"),
+    donor_email: $("#donorEmail")?.value || (state.currentUser ? state.currentUser.email : null),
     amount: amt,
     message: $("#donorMessage")?.value || null,
     payment_method: method,
@@ -289,20 +293,45 @@ window.authAction = async function () {
 
   if (state.apiOnline) {
     try {
+      let data;
       if (state.authMode === "signup") {
-        await apiCall("/auth/register", "POST", { name, email, password: pass });
+        data = await apiCall("/auth/register", "POST", { name, email, password: pass });
         showToast("🎉 Account created! Welcome to HopeFlow.");
       } else {
-        await apiCall("/auth/login", "POST", { email, password: pass });
+        data = await apiCall("/auth/login", "POST", { email, password: pass });
         showToast("👋 Welcome back!");
       }
+      state.currentUser = data.user;
+      localStorage.setItem("hopeflow_user", JSON.stringify(data.user));
+      window.updateNavAuth();
       closeModal("authModal");
     } catch (e) {
       showToast("⚠️ " + e.message);
     }
   } else {
+    state.currentUser = { id: 999, name: name || "Demo User", email: email };
+    window.updateNavAuth();
     closeModal("authModal");
     showToast(state.authMode === "login" ? "👋 Welcome back! (Demo)" : "🎉 Account created! (Demo)");
+  }
+};
+
+window.logout = function() {
+  state.currentUser = null;
+  localStorage.removeItem("hopeflow_user");
+  window.updateNavAuth();
+  showToast("You have been logged out.");
+};
+
+window.updateNavAuth = function() {
+  const navActions = $(".nav-actions");
+  if (!navActions) return;
+  if (state.currentUser) {
+    navActions.innerHTML = `<button class="btn btn-outline" onclick="logout()">Log Out</button>
+                            <button class="btn btn-primary" style="cursor:default">👋 ${state.currentUser.name}</button>`;
+  } else {
+    navActions.innerHTML = `<button class="btn btn-outline" onclick="openAuthModal('login')">Log In</button>
+                            <button class="btn btn-primary" onclick="openAuthModal('signup')">Get Started</button>`;
   }
 };
 
@@ -348,6 +377,12 @@ window.fakeUpload = function () {
 };
 
 window.submitCampaign = async function () {
+  if (!state.currentUser) {
+    showToast("⚠️ Please log in to launch a campaign!");
+    openAuthModal("login");
+    return;
+  }
+
   const title = $("#campTitle")?.value;
   const desc  = $("#campDesc")?.value;
   const goal  = parseFloat($("#campGoal")?.value || 0);
@@ -363,7 +398,7 @@ window.submitCampaign = async function () {
   const deadline = new Date();
   deadline.setDate(deadline.getDate() + days);
 
-  const payload = { organizer_id: 1, title, description: desc, category: cat, goal_amount: goal, deadline: deadline.toISOString().split("T")[0] };
+  const payload = { organizer_id: state.currentUser.id, title, description: desc, category: cat, goal_amount: goal, deadline: deadline.toISOString().split("T")[0] };
 
   if (state.apiOnline) {
     try {
@@ -392,8 +427,7 @@ function showToast(msg) {
 window.showToast = showToast;
 
 // ── Scroll Helpers ─────────────────────────────────────────────
-window.scrollTo = function (target) {
-  if (typeof target === "object") { window.scrollTo(target); return; }
+window.scrollToSection = function (target) {
   const el = document.querySelector(target);
   if (el) el.scrollIntoView({ behavior: "smooth" });
 };
@@ -425,16 +459,44 @@ async function renderProfiles() {
     { name:"Anonymous",      role:"22 campaigns supported", amount:"₹3.2L", badge:"💎 Diamond Donor",  color:"linear-gradient(135deg,#5bc4a0,#3dba8a)" },
   ];
 
+  let orgHtml = "";
+  let donorHtml = "";
+
   if (state.apiOnline) {
     try {
-      const data = await apiCall("/users?role=organizer");
-      if (data.users?.length) {
-        // Use API data if available
+      const orgData = await apiCall("/users?role=organizer");
+      if (orgData.users?.length) {
+        orgHtml = orgData.users.map((u, i) => `
+          <div class="profile-card">
+            <div class="profile-ava-lg" style="background:${organizers[i % organizers.length].color}">${u.name[0]}</div>
+            <div class="profile-name">${u.name}</div>
+            <div class="profile-role">${u.bio || "Organizer"}</div>
+            <div class="profile-stats">
+              <div class="ps-item"><div class="ps-val">${organizers[i % organizers.length].campaigns}</div><div class="ps-key">Campaigns</div></div>
+              <div class="ps-item"><div class="ps-val">${organizers[i % organizers.length].raised}</div><div class="ps-key">Raised</div></div>
+            </div>
+          </div>
+        `).join("");
+      }
+      
+      const donorData = await apiCall("/users?role=donor");
+      if (donorData.users?.length) {
+        donorHtml = donorData.users.map((u, i) => `
+          <div class="profile-card">
+            <div class="profile-ava-lg" style="background:${donors[i % donors.length].color}">${u.name[0]}</div>
+            <div class="profile-name">${u.name}</div>
+            <div class="profile-role">${u.bio || "Donor"}</div>
+            <div style="font-size:0.78rem;margin-bottom:12px;color:var(--accent)">${donors[i % donors.length].badge}</div>
+            <div class="profile-stats">
+              <div class="ps-item"><div class="ps-val">${donors[i % donors.length].amount}</div><div class="ps-key">Total Given</div></div>
+            </div>
+          </div>
+        `).join("");
       }
     } catch {}
   }
 
-  if (orgEl) orgEl.innerHTML = organizers.map(o => `
+  if (orgEl) orgEl.innerHTML = orgHtml || organizers.map(o => `
     <div class="profile-card">
       <div class="profile-ava-lg" style="background:${o.color}">${o.name[0]}</div>
       <div class="profile-name">${o.name}</div>
@@ -445,7 +507,7 @@ async function renderProfiles() {
       </div>
     </div>`).join("");
 
-  if (donorEl) donorEl.innerHTML = donors.map(d => `
+  if (donorEl) donorEl.innerHTML = donorHtml || donors.map(d => `
     <div class="profile-card">
       <div class="profile-ava-lg" style="background:${d.color}">${d.name[0]}</div>
       <div class="profile-name">${d.name}</div>
@@ -480,6 +542,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   initScrollReveal();
   initModalClose();
   animateProgressBars();
+
+  const savedUser = localStorage.getItem("hopeflow_user");
+  if (savedUser) {
+    try { state.currentUser = JSON.parse(savedUser); } catch(e){}
+  }
+  if (window.updateNavAuth) window.updateNavAuth();
+
   await checkApiStatus();
   if (state.apiOnline) {
     await fetchCampaigns();
